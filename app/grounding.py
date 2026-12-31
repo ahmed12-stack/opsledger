@@ -15,6 +15,14 @@ DONE = re.compile(r"\b(has|have|is|was|been) (now |already |been |successfully )
 NEGATED = re.compile(r"\b(not|nothing|no|once|after|until|before|when|if|can|cannot|unless)\b|n[’']t\b", re.I)
 
 
+def clean(text: str) -> str:
+    """Models often write special hyphens and spaces, as in 'ORD\u20115024' or '10\u202f%'. They look normal
+    on screen but do not match plain text, so turn them into ordinary characters first."""
+    text = re.sub("[\u2010\u2011]", "-", text)
+    text = re.sub("[\u00a0\u2009\u202f]", " ", text).replace("\u2019", "'")
+    return re.sub(r"(?<=\d) %", "%", text).strip()
+
+
 def numbers(text: str) -> set[tuple[str, float]]:
     """'15% after 14 days' -> {('percent', 15), ('time', 14)}. Units matter: 15 days is not 15%."""
     found = set()
